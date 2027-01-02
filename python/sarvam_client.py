@@ -61,7 +61,7 @@ class SarvamClient:
                 "file": ("recording.wav", audio_bytes, "audio/wav"),
             }
             data = {
-                "model": "saarika:v2.5",
+                "model": CONFIG["STT_MODEL"],
                 "language_code": CONFIG["STT_LANGUAGE"],
             }
             resp = requests.post(url, headers=self.headers,
@@ -92,18 +92,18 @@ class SarvamClient:
                     "inputs": [chunk],
                     "target_language_code": CONFIG["TTS_LANGUAGE"],
                     "speaker": CONFIG["TTS_SPEAKER"],
-                    "model": "bulbul:v2",
+                    "model": CONFIG["TTS_MODEL"],
                     "pace": 1.0,
                     "loudness": 1.5,
                     "pitch": 0,
                     "speech_sample_rate": 22050,
                     "enable_preprocessing": True,
                 }
-                
+
                 # Use consistent headers - no override
                 resp = requests.post(url, headers=self.headers,
                                      json=payload, timeout=20)
-                
+
                 # Handle different error responses
                 if resp.status_code == 400:
                     error_msg = resp.json().get("error", {}).get("message", "Bad request")
@@ -112,7 +112,7 @@ class SarvamClient:
                 elif resp.status_code != 200:
                     print(f"[TTS Error] {resp.status_code}: {resp.text}")
                     raise Exception(f"TTS API error: {resp.status_code}")
-                
+
                 audio_b64 = resp.json()["audios"][0]
                 audio_bytes = base64.b64decode(audio_b64)
 
